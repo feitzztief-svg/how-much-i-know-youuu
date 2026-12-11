@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How Well Do You Know Me? ❤️</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            transition: background 0.6s ease, filter 0.6s ease;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Celebration Theme on Match */
+        body.celebrate {
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 50%, #ffd1ff 100%);
+        }
+
+        /* Dim & Low Theme on Mismatch */
+        body.dim {
+            background: linear-gradient(135deg, #2c3e50 0%, #1a1a2e 100%);
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            max-width: 480px;
+            border-radius: 24px;
+            padding: 30px 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            transition: all 0.5s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        body.dim .container {
+            background: rgba(35, 39, 54, 0.92);
+            color: #a0a8b8;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Top Header & Live Score */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        body.dim .header {
+            border-bottom-color: #3a3f55;
+        }
+
+        .progress-text {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #666;
+        }
+
+        body.dim .progress-text {
+            color: #8892b0;
+        }
+
+        .score-badge {
+            background: #ff4b72;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 4px 10px rgba(255, 75, 114, 0.3);
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+
+        .score-badge.pop {
+            transform: scale(1.2);
+        }
+
+        body.dim .score-badge {
+            background: #4a5568;
+            box-shadow: none;
+        }
+
+        /* Question Styling */
+        .question-box {
+            margin: 20px 0 30px;
+        }
+
+        .question-text {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #2d3436;
+            line-height: 1.4;
+            transition: color 0.5s ease;
+        }
+
+        body.dim .question-text {
+            color: #cbd5e1;
+        }
+
+        /* Options Buttons */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: #fff;
+            border: 2px solid #ffccd5;
+            color: #2d3436;
+            padding: 16px 20px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #fff0f3;
+            border-color: #ff4b72;
+            transform: translateY(-2px);
+        }
+
+        body.dim .option-btn {
+            background: #2a2e42;
+            border-color: #3f4663;
+            color: #94a3b8;
+        }
+
+        .option-btn.correct {
+            background: #2ecc71 !important;
+            border-color: #27ae60 !important;
+            color: white !important;
+            transform: scale(1.03);
+        }
+
+        .option-btn.wrong {
+            background: #4a5568 !important;
+            border-color: #2d3748 !important;
+            color: #cbd5e1 !important;
+            opacity: 0.8;
+        }
+
+        /* Feedback Message */
+        .feedback {
+            margin-top: 22px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            min-height: 28px;
+            transition: all 0.3s ease;
+        }
+
+        .feedback.match {
+            color: #27ae60;
+        }
+
+        .feedback.mismatch {
+            color: #94a3b8;
+        }
+
+        /* Next Button */
+        .next-btn {
+            margin-top: 20px;
+            background: #ff4b72;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            width: 100%;
+            transition: background 0.3s ease;
+        }
+
+        .next-btn:hover {
+            background: #e03e61;
+        }
+
+        body.dim .next-btn {
+            background: #475569;
+        }
+
+        /* Result Screen */
+        .result-screen {
+            display: none;
+        }
+
+        .result-emoji {
+            font-size: 4rem;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #ff4b72;
+            margin-bottom: 10px;
+        }
+
+        .final-score {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #2d3436;
+            margin: 15px 0;
+        }
+
+        .result-msg {
+            font-size: 1.1rem;
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        .restart-btn {
+            background: #ff4b72;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="container">
+        <!-- Quiz Screen -->
+        <div id="quiz-screen">
+            <div class="header">
+                <span class="progress-text" id="progress-text">Question 1 of 10</span>
+                <span class="score-badge" id="score-badge">Score: 0 / 10</span>
+            </div>
+
+            <div class="question-box">
+                <h2 class="question-text" id="question-text">Loading...</h2>
+            </div>
+
+            <div class="options" id="options-container">
+                <button class="option-btn" id="btn-A" onclick="selectAnswer('A')">Option A</button>
+                <button class="option-btn" id="btn-B" onclick="selectAnswer('B')">Option B</button>
+            </div>
+
+            <div class="feedback" id="feedback-text"></div>
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+        </div>
+
+        <!-- Final Result Screen -->
+        <div class="result-screen" id="result-screen">
+            <div class="result-emoji" id="result-emoji">❤️</div>
+            <h2 class="result-title">Compatibility Score</h2>
+            <div class="final-score" id="final-score">0 / 10</div>
+            <p class="result-msg" id="result-msg"></p>
+            <button class="restart-btn" onclick="restartQuiz()">Play Again 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        // Questions with YOUR exact answers saved
+        const quizData = [
+            {
+                question: "Are you a morning person or night owl?",
+                optionA: "Morning Person ☀️",
+                optionB: "Night Owl 🦉",
+                myAnswer: "B"
+            },
+            {
+                question: "Are you a mountain person or beach person?",
+                optionA: "Mountains 🏔️",
+                optionB: "Beaches 🏖️",
+                myAnswer: "A"
+            },
+            {
+                question: "Tea (Chai) or Coffee?",
+                optionA: "Chai ☕",
+                optionB: "Coffee 🧋",
+                myAnswer: "A"
+            },
+            {
+                question: "Ideal date night?",
+                optionA: "Cozy Movie Night at Home 🎬",
+                optionB: "Fancy Dinner Outside 🍽️",
+                myAnswer: "A"
+            },
+            {
+                question: "Street food or Fine dining?",
+                optionA: "Street Food (Golgappe/Momos) 🥟",
+                optionB: "Fine Dining 🥂",
+                myAnswer: "A"
+            },
+            {
+                question: "Long drives or Late-night walks?",
+                optionA: "Long Drives with Loud Music 🚗",
+                optionB: "Late-Night Walks with Deep Talks 🌙",
+                myAnswer: "A"
+            },
+            {
+                question: "Sweet or Spicy?",
+                optionA: "Sweet 🍫",
+                optionB: "Spicy 🌶️",
+                myAnswer: "B"
+            },
+            {
+                question: "Shopping: Online or Offline?",
+                optionA: "Online Shopping 📱",
+                optionB: "Offline Shopping (Mall/Market) 🛍️",
+                myAnswer: "B"
+            },
+            {
+                question: "Plans: Spontaneous or Planned?",
+                optionA: "Spontaneous Trips 🎒",
+                optionB: "Everything Planned in Advance 📅",
+                myAnswer: "A"
+            },
+            {
+                question: "First move after a fight?",
+                optionA: "Say Sorry First 🥺",
+                optionB: "Wait for the Other Person 😤",
+                myAnswer: "A"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        const questionText = document.getElementById("question-text");
+        const btnA = document.getElementById("btn-A");
+        const btnB = document.getElementById("btn-B");
+        const progressText = document.getElementById("progress-text");
+        const scoreBadge = document.getElementById("score-badge");
+        const feedbackText = document.getElementById("feedback-text");
+        const nextBtn = document.getElementById("next-btn");
+
+        function loadQuestion() {
+            answered = false;
+            document.body.className = ""; // Reset theme
+            stopConfetti();
+
+            const q = quizData[currentQuestion];
+            progressText.innerText = `Question ${currentQuestion + 1} of ${quizData.length}`;
+            questionText.innerText = q.question;
+            btnA.innerText = q.optionA;
+            btnB.innerText = q.optionB;
+
+            btnA.className = "option-btn";
+            btnB.className = "option-btn";
+            btnA.disabled = false;
+            btnB.disabled = false;
+
+            feedbackText.innerText = "";
+            feedbackText.className = "feedback";
+            nextBtn.style.display = "none";
+        }
+
+        function selectAnswer(choice) {
+            if (answered) return;
+            answered = true;
+
+            const q = quizData[currentQuestion];
+            const selectedBtn = choice === "A" ? btnA : btnB;
+            const correctBtn = q.myAnswer === "A" ? btnA : btnB;
+
+            btnA.disabled = true;
+            btnB.disabled = true;
+
+            if (choice === q.myAnswer) {
+                // Match!
+                score++;
+                scoreBadge.innerText = `Score: ${score} / ${quizData.length}`;
+                scoreBadge.classList.add("pop");
+                setTimeout(() => scoreBadge.classList.remove("pop"), 300);
+
+                selectedBtn.classList.add("correct");
+                document.body.classList.add("celebrate");
+                feedbackText.innerText = "Yay! It's a Match! 🎉❤️";
+                feedbackText.classList.add("match");
+                startConfetti();
+            } else {
+                // Mismatch
+                selectedBtn.classList.add("wrong");
+                document.body.classList.add("dim");
+                feedbackText.innerText = `Oops! Different vibe 😅 (My choice: ${q.myAnswer === "A" ? q.optionA : q.optionB})`;
+                feedbackText.classList.add("mismatch");
+            }
+
+            nextBtn.innerText = currentQuestion === quizData.length - 1 ? "See Final Score ❤️" : "Next Question →";
+            nextBtn.style.display = "block";
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.body.className = score >= 6 ? "celebrate" : "";
+            document.getElementById("quiz-screen").style.display = "none";
+            document.getElementById("result-screen").style.display = "block";
+            document.getElementById("final-score").innerText = `${score} / ${quizData.length}`;
+
+            const resultEmoji = document.getElementById("result-emoji");
+            const resultMsg = document.getElementById("result-msg");
+
+            if (score >= 8) {
+                resultEmoji.innerText = "💖🔥";
+                resultMsg.innerText = "Soulmates! Humari vibes bilkul 100% match karti hain!";
+                startConfetti();
+            } else if (score >= 5) {
+                resultEmoji.innerText = "🥰✨";
+                resultMsg.innerText = "Pretty good! Thodi masti, thoda difference — perfect combination!";
+                startConfetti();
+            } else {
+                resultEmoji.innerText = "😜❤️";
+                resultMsg.innerText = "Opposites attract! Ab humein ek doosre ko aur jaanne ka bahana mil gaya!";
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            scoreBadge.innerText = `Score: 0 / ${quizData.length}`;
+            document.getElementById("result-screen").style.display = "none";
+            document.getElementById("quiz-screen").style.display = "block";
+            loadQuestion();
+        }
+
+        // Lightweight Confetti Animation
+        const canvas = document.getElementById("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+        let confettiPieces = [];
+        let animationId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        function startConfetti() {
+            confettiPieces = [];
+            const colors = ["#ff4b72", "#ff9a9e", "#ffd166", "#06d6a0", "#118ab2", "#ffffff"];
+            for (let i = 0; i < 80; i++) {
+                confettiPieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 6,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    angle: Math.random() * 360
+                });
+            }
+            if (!animationId) animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiPieces.forEach(p => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.angle += 4;
+                if (p.y > canvas.height) p.y = -10;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.angle * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            });
+            animationId = requestAnimationFrame(animateConfetti);
+        }
+
+        function stopConfetti() {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Start Quiz
+        loadQuestion();
+    </script>
+</body>
+</html>
